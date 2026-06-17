@@ -1,0 +1,12 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+pydantic-settings>=2.3
+psycopg[binary]>=3.2
+pgvector>=0.3.6
+anthropic>=0.69
+sentence-transformers>=3.0
+voyageai>=0.3
+pypdf>=4.2
+python-multipart>=0.0.9
+pytest>=8.0
