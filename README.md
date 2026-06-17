@@ -55,6 +55,18 @@ uvicorn app.main:app --reload
 
 Chat UI at http://localhost:8000.
 
+### Without local Docker
+
+Any Postgres with the pgvector extension works, so you can skip Docker entirely and
+point `DATABASE_URL` at a managed instance (Neon, Supabase, RDS, ...). They ship
+pgvector, and `CREATE EXTENSION vector` runs on first start:
+
+```env
+DATABASE_URL=postgresql://user:pass@host/dbname?sslmode=require
+```
+
+Then `pip install` and `uvicorn` as above — no `docker compose` needed.
+
 Ingest something:
 
 ```bash
