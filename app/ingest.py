@@ -1,11 +1,11 @@
-"""Document ingestion: chunk -> embed -> upsert into pgvector."""
+"""Document ingestion: chunk -> embed -> upsert into the active store."""
 
 import json
 import re
 
 from .config import settings
-from .db import connect
 from .embeddings import get_embedder
+from .store import get_store
 
 
 def chunk_text(text: str, size: int | None = None, overlap: int | None = None) -> list[str]:
@@ -30,14 +30,6 @@ def ingest_document(doc_id: str, text: str, metadata: dict | None = None) -> int
         return 0
     vectors = get_embedder().embed_documents(chunks)
     meta_json = json.dumps(metadata or {})
-    with connect() as conn:
-        with conn.cursor() as cur:
-            cur.execute("DELETE FROM chunks WHERE doc_id = %s", (doc_id,))
-            for i, (chunk, vec) in enumerate(zip(chunks, vectors)):
-                cur.execute(
-                    "INSERT INTO chunks (doc_id, chunk_index, content, embedding, metadata) "
-                    "VALUES (%s, %s, %s, %s, %s)",
-                    (doc_id, i, chunk, vec, meta_json),
-                )
-        conn.commit()
+    rows = [(i, chunk, vec) for i, (chunk, vec) in enumerate(zip(chunks, vectors))]
+    get_store().add_document(doc_id, rows, meta_json)
     return len(chunks)

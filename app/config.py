@@ -6,9 +6,15 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    database_url: str = "postgresql://rag:rag@localhost:5432/rag"
+    # Storage backend — pluggable so the same stack runs with zero services
+    # ("local": SQLite + FTS5, the default) or against Postgres + pgvector
+    # ("pgvector") for production / larger corpora.
+    store_backend: str = "local"  # "local" | "pgvector"
+    local_store_path: str = "rag_store.db"
+    database_url: str = "postgresql://rag:rag@localhost:5432/rag"  # pgvector backend only
 
-    # Generation
+    # Generation — Claude when ANTHROPIC_API_KEY is set, otherwise an offline
+    # extractive answer composed from the retrieved passages (no key required).
     anthropic_api_key: str | None = None
     generation_model: str = "claude-opus-4-8"
 
